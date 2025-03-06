@@ -30,24 +30,36 @@ runs:
       run: |
         pip-audit --format=json > pip-audit-report.json
         echo "🔍 Dependency Security Scan Results:"
-        jq -r '.dependencies[] | select(.vulns != []) | 
-        "🚨 Package: \(.name) \n🔢 Version: \(.version) \n🛑 CVE: \(.vulns[].id) \n🔗 Fix: \(.vulns[].fix_versions // ["None available"]) \n📖 Description: \(.vulns[].description)\n---"' pip-audit-report.json || echo "✅ No vulnerabilities found."
+        if jq -e '.dependencies | length == 0' pip-audit-report.json > /dev/null; then
+          echo "✅ No vulnerabilities found."
+        else
+          jq -r '.dependencies[] | select(.vulns != []) | 
+          "🚨 Package: \(.name) \n🔢 Version: \(.version) \n🛑 CVE: \(.vulns[].id) \n🔗 Fix: \(.vulns[].fix_versions // ["None available"]) \n📖 Description: \(.vulns[].description)\n---"' pip-audit-report.json
+        fi
       shell: bash
 
     - name: Run Secret Scan
       run: |
         detect-secrets scan --json > detect-secrets-report.json
         echo "🔍 Secret Scan Results:"
-        jq -r '.results | to_entries[] | 
-        "🔑 File: \(.key) \n🔍 Detected Secrets: \(.value | length) \n🛑 Lines: \(.value[].line_number) \n📖 Type: \(.value[].type)\n---"' detect-secrets-report.json || echo "✅ No secrets found."
+        if jq -e '.results | length == 0' detect-secrets-report.json > /dev/null; then
+          echo "✅ No secrets found."
+        else
+          jq -r '.results | to_entries[] | 
+          "🔑 File: \(.key) \n🔍 Detected Secrets: \(.value | length) \n🛑 Lines: \(.value[].line_number) \n📖 Type: \(.value[].type)\n---"' detect-secrets-report.json
+        fi
       shell: bash
 
     - name: Run Code Security Scan
       run: |
         bandit -r ${{ inputs.input-dir }} -f json -o bandit-report.json
         echo "🔍 Code Security Scan Results:"
-        jq -r '.results[] | 
-        "🚨 File: \(.filename) \n🔢 Line: \(.line_number) \n🛑 Issue: \(.issue_text) \n📖 Severity: \(.issue_severity) \n🔎 Confidence: \(.issue_confidence)\n---"' bandit-report.json || echo "✅ No security issues found."
+        if jq -e '.results | length == 0' bandit-report.json > /dev/null; then
+          echo "✅ No security issues found."
+        else
+          jq -r '.results[] | 
+          "🚨 File: \(.filename) \n🔢 Line: \(.line_number) \n🛑 Issue: \(.issue_text) \n📖 Severity: \(.issue_severity) \n🔎 Confidence: \(.issue_confidence)\n---"' bandit-report.json
+        fi
       shell: bash
 
     - name: Upload Security Reports
