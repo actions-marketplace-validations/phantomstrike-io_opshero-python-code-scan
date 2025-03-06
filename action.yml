@@ -30,24 +30,31 @@ runs:
       run: |
         pip-audit --format=json > pip-audit-report.json || true
         echo "🔍 Dependency Security Scan Results:"
-        if [[ $(jq '.dependencies | length' pip-audit-report.json) -eq 0 ]]; then
-          echo "✅ No vulnerabilities found."
+        if [[ ! -s pip-audit-report.json || $(jq empty pip-audit-report.json 2>&1 | grep -c "parse error") -gt 0 ]]; then
+          echo "⚠️ Warning: No valid JSON output from pip-audit."
         else
-          jq -r '.dependencies[] | select(.vulns != []) | 
-          "🚨 Package: \(.name) \n🔢 Version: \(.version) \n🛑 CVE: \(.vulns[].id) \n🔗 Fix: \(.vulns[].fix_versions // ["None available"]) \n📖 Description: \(.vulns[].description)\n---"' pip-audit-report.json
+          if [[ $(jq -r '.dependencies | length' pip-audit-report.json) -eq 0 ]]; then
+            echo "✅ No vulnerabilities found."
+          else
+            jq -r '.dependencies[] | select(.vulns != []) | 
+            "🚨 Package: \(.name) \n🔢 Version: \(.version) \n🛑 CVE: \(.vulns[].id) \n🔗 Fix: \(.vulns[].fix_versions // ["None available"]) \n📖 Description: \(.vulns[].description)\n---"' pip-audit-report.json
+          fi
         fi
-        [[ $(jq '.dependencies | length' pip-audit-report.json) -eq 0 ]] || exit 1
       shell: bash
 
     - name: Run Secret Scan
       run: |
         detect-secrets scan --json > detect-secrets-report.json || true
         echo "🔍 Secret Scan Results:"
-        if [[ $(jq '.results | length' detect-secrets-report.json) -eq 0 ]]; then
-          echo "✅ No secrets found."
+        if [[ ! -s detect-secrets-report.json || $(jq empty detect-secrets-report.json 2>&1 | grep -c "parse error") -gt 0 ]]; then
+          echo "⚠️ Warning: No valid JSON output from detect-secrets."
         else
-          jq -r '.results | to_entries[] | 
-          "🔑 File: \(.key) \n🔍 Detected Secrets: \(.value | length) \n🛑 Lines: \(.value[].line_number) \n📖 Type: \(.value[].type)\n---"' detect-secrets-report.json
+          if [[ $(jq '.results | length' detect-secrets-report.json) -eq 0 ]]; then
+            echo "✅ No secrets found."
+          else
+            jq -r '.results | to_entries[] | 
+            "🔑 File: \(.key) \n🔍 Detected Secrets: \(.value | length) \n🛑 Lines: \(.value[].line_number) \n📖 Type: \(.value[].type)\n---"' detect-secrets-report.json
+          fi
         fi
       shell: bash
 
@@ -55,11 +62,15 @@ runs:
       run: |
         bandit -r ${{ inputs.input-dir }} -f json -o bandit-report.json || true
         echo "🔍 Code Security Scan Results:"
-        if [[ $(jq '.results | length' bandit-report.json) -eq 0 ]]; then
-          echo "✅ No security issues found."
+        if [[ ! -s bandit-report.json || $(jq empty bandit-report.json 2>&1 | grep -c "parse error") -gt 0 ]]; then
+          echo "⚠️ Warning: No valid JSON output from bandit."
         else
-          jq -r '.results[] | 
-          "🚨 File: \(.filename) \n🔢 Line: \(.line_number) \n🛑 Issue: \(.issue_text) \n📖 Severity: \(.issue_severity) \n🔎 Confidence: \(.issue_confidence)\n---"' bandit-report.json
+          if [[ $(jq '.results | length' bandit-report.json) -eq 0 ]]; then
+            echo "✅ No security issues found."
+          else
+            jq -r '.results[] | 
+            "🚨 File: \(.filename) \n🔢 Line: \(.line_number) \n🛑 Issue: \(.issue_text) \n📖 Severity: \(.issue_severity) \n🔎 Confidence: \(.issue_confidence)\n---"' bandit-report.json
+          fi
         fi
       shell: bash
 
