@@ -27,7 +27,7 @@ jobs:
     steps:
       - uses: actions/checkout@v3
       - name: Run OpsHero.io Python Code Scan
-        uses: opshero/python-code-scan@v1
+        uses: opshero/python-code-scan@v3
         with:
           input-dir: "./"
           format: "json"
