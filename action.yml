@@ -31,7 +31,8 @@ runs:
         pip-audit --format=json > pip-audit-report.json || true
         echo "🔍 Dependency Security Scan Results:"
         if [[ ! -s pip-audit-report.json || $(jq empty pip-audit-report.json 2>&1 | grep -c "parse error") -gt 0 ]]; then
-          echo "⚠️ Warning: No valid JSON output from pip-audit."
+          echo "⚠️ Warning: No valid JSON output from pip-audit. Possible scan failure."
+          cat pip-audit-report.json || echo "{}" > pip-audit-report.json
         else
           if [[ $(jq -r '.dependencies | length' pip-audit-report.json) -eq 0 ]]; then
             echo "✅ No vulnerabilities found."
@@ -48,6 +49,7 @@ runs:
         echo "🔍 Secret Scan Results:"
         if [[ ! -s detect-secrets-report.json || $(jq empty detect-secrets-report.json 2>&1 | grep -c "parse error") -gt 0 ]]; then
           echo "⚠️ Warning: No valid JSON output from detect-secrets."
+          cat detect-secrets-report.json || echo "{}" > detect-secrets-report.json
         else
           if [[ $(jq '.results | length' detect-secrets-report.json) -eq 0 ]]; then
             echo "✅ No secrets found."
@@ -64,6 +66,7 @@ runs:
         echo "🔍 Code Security Scan Results:"
         if [[ ! -s bandit-report.json || $(jq empty bandit-report.json 2>&1 | grep -c "parse error") -gt 0 ]]; then
           echo "⚠️ Warning: No valid JSON output from bandit."
+          cat bandit-report.json || echo "{}" > bandit-report.json
         else
           if [[ $(jq '.results | length' bandit-report.json) -eq 0 ]]; then
             echo "✅ No security issues found."
