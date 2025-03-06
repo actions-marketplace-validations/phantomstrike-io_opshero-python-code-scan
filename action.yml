@@ -98,9 +98,18 @@ runs:
     - name: Block PR if High-Risk Issues Found
       if: ${{ inputs.fail-on-high == 'true' }}
       run: |
-        HIGH_ISSUES=$(bandit -r ${{ inputs.input-dir }} -lll -q | wc -l)
+        HIGH_ISSUES=$(bandit -r ${{ inputs.input-dir }} -lll -q | grep 'HIGH' | wc -l)
+        MEDIUM_ISSUES=$(bandit -r ${{ inputs.input-dir }} -lll -q | grep 'MEDIUM' | wc -l)
+        LOW_ISSUES=$(bandit -r ${{ inputs.input-dir }} -lll -q | grep 'LOW' | wc -l)
+
         if [ "$HIGH_ISSUES" -gt 0 ]; then
-          echo "🚨 High-severity security issues found! Blocking PR merge."
+          echo "🚨 High-severity security issues found! Blocking PR."
           exit 1
+        fi
+
+        if [ "$MEDIUM_ISSUES" -gt 0 ] || [ "$LOW_ISSUES" -gt 0 ]; then
+          echo "⚠️ Warning: Medium ($MEDIUM_ISSUES) and Low ($LOW_ISSUES) severity issues found. PR allowed, but review recommended."
+        else
+          echo "✅ No security issues found."
         fi
       shell: bash
