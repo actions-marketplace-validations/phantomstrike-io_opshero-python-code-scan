@@ -43,7 +43,7 @@ runs:
 
         # Check if `.dependencies` exists before processing
         if jq -e 'has("dependencies")' pip-audit-report.json >/dev/null; then
-          jq -r '.dependencies[]? | select(.vulns != []) | 
+          jq -r '.dependencies[]? | select(.vulns | length > 0) | 
           "🚨 Package: \(.name) \n🔢 Version: \(.version) \n🛑 CVE: \(.vulns[].id) \n🔗 Fix: \(.vulns[].fix_versions // ["None available"]) \n📖 Description: \(.vulns[].description)\n---"' pip-audit-report.json
         else
           echo "✅ No vulnerabilities found."
