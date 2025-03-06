@@ -30,7 +30,7 @@ runs:
       run: |
         pip-audit --format=json > pip-audit-report.json
         echo "🔍 Dependency Security Scan Results:"
-        if jq -e '.dependencies | length == 0' pip-audit-report.json > /dev/null; then
+        if [[ $(jq '.dependencies | length' pip-audit-report.json) -eq 0 ]]; then
           echo "✅ No vulnerabilities found."
         else
           jq -r '.dependencies[] | select(.vulns != []) | 
@@ -42,7 +42,7 @@ runs:
       run: |
         detect-secrets scan --json > detect-secrets-report.json
         echo "🔍 Secret Scan Results:"
-        if jq -e '.results | length == 0' detect-secrets-report.json > /dev/null; then
+        if [[ $(jq '.results | length' detect-secrets-report.json) -eq 0 ]]; then
           echo "✅ No secrets found."
         else
           jq -r '.results | to_entries[] | 
@@ -54,7 +54,7 @@ runs:
       run: |
         bandit -r ${{ inputs.input-dir }} -f json -o bandit-report.json
         echo "🔍 Code Security Scan Results:"
-        if jq -e '.results | length == 0' bandit-report.json > /dev/null; then
+        if [[ $(jq '.results | length' bandit-report.json) -eq 0 ]]; then
           echo "✅ No security issues found."
         else
           jq -r '.results[] | 
