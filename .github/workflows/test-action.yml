@@ -8,7 +8,7 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - name: Run OpsHero.io Python Code Scan
-        uses: opshero-io/opshero-python-code-scan@v1
+        uses: opshero-io/opshero-python-code-scan@v3
         with:
           input-dir: "./"
           format: "json"
