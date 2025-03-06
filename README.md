@@ -1,15 +1,15 @@
-# OpsHero.io Python Code Scan 🚀🔵
+# OpsHero.io Python Code Scan 🚀 🔵
 
 **An open-source SAST scanner for Python—helping Team Blue defenders detect vulnerabilities before deployment.**
 
-## 🔍 What It Does:
-✅ Scans Python code for security flaws (`bandit`)  
-✅ Detects outdated or vulnerable dependencies (`pip-audit`)  
-✅ Identifies hardcoded secrets (`detect-secrets`)  
-✅ Blocks PRs with high-risk security issues 🚨  
-✅ Generates security reports for easy review  
+## What It Does:
+- Scans Python code for security flaws (`bandit`)  
+- Detects outdated or vulnerable dependencies (`pip-audit`)  
+- Identifies hardcoded secrets (`detect-secrets`)  
+- Blocks PRs with high-risk security issues 🚨  
+- Generates security reports for easy review  
 
-## 📦 How to Use (GitHub Action)
+## How to Use (GitHub Action)
 
 Add this workflow to your repo:
 
@@ -34,7 +34,7 @@ jobs:
           fail-on-high: "true"
 ```
 
-## 📜 License
+## License
 This project is licensed under the [MIT License](LICENSE).
 
 ---

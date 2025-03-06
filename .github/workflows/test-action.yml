@@ -1,4 +1,4 @@
-name: Test OpsHero.io Python Code Scan
+name: opshero.io Python Code Scan
 
 on: [push, pull_request]
 
