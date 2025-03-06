@@ -1,0 +1,58 @@
+name: "OpsHero.io Python Code Scan"
+description: "A Python security scanner built with a Team Blue mindset—helping defenders secure code before deployment."
+author: "OpsHero Technologies LLC"
+branding:
+  icon: "shield"
+  color: "blue"
+
+inputs:
+  input-dir:
+    description: "Directory to scan"
+    required: false
+    default: "."
+  format:
+    description: "Output format (json, txt, etc.)"
+    required: false
+    default: "json"
+  fail-on-high:
+    description: "Fail the build if high vulnerabilities are found (true/false)"
+    required: false
+    default: "true"
+
+runs:
+  using: "composite"
+  steps:
+    - name: Install dependencies
+      run: pip install pip-audit detect-secrets bandit
+      shell: bash
+
+    - name: Run Dependency Security Scan
+      run: pip-audit --format=${{ inputs.format }} | tee pip-audit-report.${{ inputs.format }}
+      shell: bash
+
+    - name: Run Secret Scan
+      run: detect-secrets scan --all-files ${{ inputs.input-dir }} | tee detect-secrets-report.${{ inputs.format }}
+      shell: bash
+
+    - name: Run Code Security Scan
+      run: bandit -r ${{ inputs.input-dir }} -f ${{ inputs.format }} -o bandit-report.${{ inputs.format }}
+      shell: bash
+
+    - name: Upload Security Reports
+      uses: actions/upload-artifact@v3
+      with:
+        name: security-reports
+        path: |
+          pip-audit-report.${{ inputs.format }}
+          detect-secrets-report.${{ inputs.format }}
+          bandit-report.${{ inputs.format }}
+
+    - name: Block PR if High-Risk Issues Found
+      if: ${{ inputs.fail-on-high == 'true' }}
+      run: |
+        HIGH_ISSUES=$(bandit -r ${{ inputs.input-dir }} -lll -q | wc -l)
+        if [ "$HIGH_ISSUES" -gt 0 ]; then
+          echo "🚨 High-severity security issues found! Blocking PR merge."
+          exit 1
+        fi
+      shell: bash

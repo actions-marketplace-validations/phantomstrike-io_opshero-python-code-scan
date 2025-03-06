@@ -1,0 +1,15 @@
+name: Test OpsHero.io Python Code Scan
+
+on: [push, pull_request]
+
+jobs:
+  test_scan:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v3
+      - name: Run OpsHero.io Python Code Scan
+        uses: ./  # Uses local action for testing
+        with:
+          input-dir: "./"
+          format: "json"
+          fail-on-high: "true"
