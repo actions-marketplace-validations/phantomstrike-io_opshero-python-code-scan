@@ -31,20 +31,20 @@ runs:
         pip-audit --format=json > pip-audit-report.json || true
         echo "🔍 Dependency Security Scan Results:"
         
-        # Debugging: Show raw JSON output before processing
         echo "📂 Debugging pip-audit-report.json contents:"
         cat pip-audit-report.json || echo "❌ No output generated!"
 
-        # Ensure JSON file is valid
         if [[ ! -s pip-audit-report.json || $(jq empty pip-audit-report.json 2>&1 | grep -c "parse error") -gt 0 ]]; then
           echo "{}" > pip-audit-report.json
           echo "⚠️ Warning: No valid JSON output from pip-audit."
         fi
 
-        # Check if `.dependencies` exists before processing
         if jq -e 'has("dependencies")' pip-audit-report.json >/dev/null; then
-          jq -r '.dependencies[]? | select(.vulns | length > 0) | 
-          "🚨 Package: \(.name) \n🔢 Version: \(.version) \n🛑 CVE: \(.vulns[].id) \n🔗 Fix: \(.vulns[].fix_versions // ["None available"]) \n📖 Description: \(.vulns[].description)\n---"' pip-audit-report.json
+          jq -r '
+          .dependencies[]
+          | select(.vulns | length > 0)
+          | {name, version, vulns: [.vulns[].id] | unique, fix_versions: [.vulns[].fix_versions | unique] | add, description: .vulns[].description}
+          | "🚨 Package: \(.name) \n🔢 Version: \(.version) \n🛑 CVEs: \(.vulns | join(", ")) \n🔗 Fix: \(.fix_versions // ["None available"] | join(", ")) \n📖 Description: \(.description)\n---"' pip-audit-report.json
         else
           echo "✅ No vulnerabilities found."
         fi
@@ -52,7 +52,7 @@ runs:
 
     - name: Run Secret Scan
       run: |
-        detect-secrets scan --json > detect-secrets-report.json || true
+        detect-secrets scan --force-use-all-plugins > detect-secrets-report.json || true
         echo "🔍 Secret Scan Results:"
         
         if [[ ! -s detect-secrets-report.json ]]; then
